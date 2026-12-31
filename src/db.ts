@@ -29,3 +29,10 @@ export async function persist(f:Family,g?:Generation,previous?:Generation,remove
   tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error)
  })
 }
+export async function latest(id:string,count:number):Promise<Generation|undefined>{
+ const db=await conn
+ return new Promise((resolve,reject)=>{
+  const req=db.transaction('generations').objectStore('generations').get([id,count])
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)
+ })
+}

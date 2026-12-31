@@ -19,14 +19,16 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@electron/asar": "^4.3.4",
+    "@electron/asar": "^3.4.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^5.2.0",
-    "electron": "^40.10.6",
+    "electron": "^45.8.3",
     "playwright-core": "^1.66.1",
     "png-to-ico": "^3.0.2",
+    "prettier": "^3.10.3",
+    "rcedit": "^4.0.1",
     "tsx": "^4.23.18",
     "typescript": "^5.9.3",
     "vite": "^7.3.8"

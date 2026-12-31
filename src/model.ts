@@ -27,6 +27,10 @@ export function geometry(b:Body){
  if(b.nodes.length>24||b.links.length>60)return '单台机械最多容纳 24 个节点、60 根连杆'
  const box=bounds(b)
  if(box.w>9||box.h>9)return '机体的宽度和高度均需小于 9 米'
+ for(const [i,n] of b.nodes.entries()){
+  if(Math.max(Math.abs(n.x),Math.abs(n.y))>100)return '已超出工坊范围'
+  for(const q of b.nodes.slice(i+1))if(Math.hypot(n.x-q.x,n.y-q.y)<n.r+q.r-1e-7)return '节点不可重叠，请把它们分开'
+ }
  for(const {a,b:c} of b.links){
   const p=b.nodes[a],q=b.nodes[c],d=Math.hypot(p.x-q.x,p.y-q.y)
   if(d<.1-1e-8||d>6.001)return '连杆长度应在 0.1 至 6 米之间'
@@ -58,7 +62,7 @@ export function parseBody(raw:string):Body{
   assert(Number.isInteger(a)&&Number.isInteger(b)&&!!nodes[a]&&!!nodes[b]&&a!==b)
   const id=Math.min(a,b)*100+Math.max(a,b)
   assert(!ids.has(id));ids.add(id)
-  return {a,b,kind:l.kind,locked:!!l.locked,...l.amp==null?{}:{amp:num(l.amp,.02,.42)},...l.freq==null?{}:{freq:num(l.freq,.5,2)},...l.phase==null?{}:{phase:num(l.phase,-20,20)}}
+  return {a,b,kind:l.kind,locked:!!l.locked,...l.amp==null?{}:{amp:num(l.amp,.02,.42)},...l.freq==null?{}:{freq:num(l.freq,.5,2)},...l.phase==null?{}:{phase:num(l.phase,-20,20)},...l.feedback==null?{}:{feedback:num(l.feedback,-.5,.5)}}
  })
  const body={name:b.name.trim().slice(0,18)||'无名机械',color:b.color,hz:num(b.hz,.35,4),nodes,links}
  const msg=geometry(body)||issue(body)
@@ -77,16 +81,16 @@ export function missions():Mission[]{
  const create=(i:number,title:string,hint:string,limits:Mission['limits'],goal:Goal='distance',restriction?:string):Mission=>
  ({track:tracks[i]??wild(day),title,hint,limits,goal,restriction,duration:10})
  return [
- create(0,'第一次呼吸','给它十秒钟，看看它愿意走多远。',[2,10,22]),
- create(1,'沙海行者','在沙丘上找到节奏，让足端轮流抓地。',[2,5,10],'distance','禁用轮组'),
- create(2,'步步为营','降低重心或让驱动轮更大，尝试翻过石阶。',[3,9,17]),
- create(3,'薄冰之上','用最小的驱动消耗换取更远的距离。',[1,2.5,5],'efficiency'),
- create(4,'逆风快递','轻量组限定，试试精简传动结构。',[2,8,16],'distance','至多 5 个节点'),
- create(5,'引力弹弓','利用低重力腾空，记录重心相对地面的最大升高。',[.18,.55,1.35],'jump'),
- create(6,'断脊巡游','拒绝轮子。试试翻滚，或者像蛙一样跃过尖脊。',[1.6,3,6],'distance','禁用轮组'),
- create(7,'攀云计划','以有限的能量登上斜坡，避免无效往复。',[.8,2,4],'efficiency'),
- create(8,'深谷远征','对付高重力和不规则深坑，检验真正的全地形机体。',[2,5,9]),
- create(9,'每日远征','每天一条新路线，同一天的所有玩家面对相同地形。',[3,10,18])]
+ create(0,'第一次呼吸','给它十秒钟，看看它愿意走多远。',[2,10,25]),
+ create(1,'沙海行者','在沙丘上找到节奏，让足端轮流抓地。',[2,8,16],'distance','禁用轮组'),
+ create(2,'步步为营','降低重心或让驱动轮更大，尝试翻过石阶。',[3,11,21]),
+ create(3,'薄冰之上','用最小的驱动消耗换取更远的距离。',[1,6,14.5],'efficiency'),
+ create(4,'逆风快递','轻量组限定，试试精简传动结构。',[3,12,25],'distance','至多 5 个节点'),
+ create(5,'引力弹弓','利用低重力腾空，记录离地后重心的最大升高。',[.4,2,7],'jump'),
+ create(6,'断脊巡游','拒绝轮子。试试翻滚，或者像蛙一样跃过尖脊。',[1.6,6,14],'distance','禁用轮组'),
+ create(7,'攀云计划','以有限的能量登上斜坡，避免无效往复。',[.9,3,8],'efficiency'),
+ create(8,'深谷远征','对付高重力和不规则深坑，检验真正的全地形机体。',[2,7,15]),
+ create(9,'每日远征','每天一条新路线，同一天的所有玩家面对相同地形。',[3,12,22])]
 }
 export const missionId=(m:Mission)=>m.track.id+'-'+m.track.seed
 export const restriction=(m:Mission,b:Body)=>m.restriction==='禁用轮组'?b.nodes.some(n=>n.kind==='wheel'):!!m.restriction&&b.nodes.length>5
@@ -96,4 +100,6 @@ export const unit=(g:Goal)=>g==='efficiency'?'分':'m'
 export const label=(t:Track)=>t.name+(t.id==='wild'?' #'+t.seed:'')
 export type Save={draft:Body;models:Model[];records:Record<string,RecordRun>;music:number;fx:number;quality:number;intro:boolean;last?:string;guide:number}
 export type Study={family:Family;history:Generation[]}
+
+
 

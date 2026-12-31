@@ -2,7 +2,7 @@
 export type Kind='joint'|'grip'|'wheel'
 export type LinkKind='bone'|'spring'|'muscle'
 export type Part={x:number;y:number;r:number;kind:Kind;locked?:boolean;rpm?:number;mass?:number}
-export type Link={a:number;b:number;kind:LinkKind;amp?:number;phase?:number;freq?:number;locked?:boolean}
+export type Link={a:number;b:number;kind:LinkKind;amp?:number;phase?:number;freq?:number;feedback?:number;locked?:boolean}
 export type Body={name:string;color:string;nodes:Part[];links:Link[];hz:number}
 export type Track={id:string;name:string;desc:string;gravity:number;friction:number;wind:number;seed:number}
 export type Result={distance:number;energy:number;jump:number;speed:number;stable:boolean}
