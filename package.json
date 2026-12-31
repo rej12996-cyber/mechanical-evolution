@@ -11,7 +11,10 @@
     "build": "npm run check && vite build",
     "start": "npm run build && electron .",
     "package": "npm run build && node scripts/pack.mjs",
-    "test": "tsx --test tests/suite.test.ts"
+    "test": "tsx --test tests/suite.test.ts",
+    "test:desktop": "node tests/desktop.mjs && node tests/exchange.mjs",
+    "test:ui": "node tests/lab-ui.mjs && node tests/workshop-ui.mjs",
+    "examples": "node scripts/examples.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.98.0",
